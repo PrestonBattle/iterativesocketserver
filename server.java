@@ -39,7 +39,7 @@ public class server {
 			bufferedReader = new BufferedReader(inputStreamReader);
 			bufferedWriter = new BufferedWriter(outputStreamWriter);
 			
-			while(true) {
+			//while(true) {
 				
 				System.out.println("Waiting for input");
 				command = Integer.parseInt(bufferedReader.readLine());
@@ -64,7 +64,7 @@ public class server {
 				
 				
 				
-			}
+			//}
 			
 			socket.close();
 			bufferedWriter.close();

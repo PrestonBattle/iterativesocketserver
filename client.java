@@ -7,6 +7,9 @@ import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.net.Socket;
 import java.net.UnknownHostException;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 import java.util.Scanner;
 /**
  * Preston Battle
@@ -21,78 +24,113 @@ import java.util.Scanner;
 
 public class client extends Thread {
 	
-	//declaring globally to give scope to run()
-	private static Socket socket = null;
-	private static InputStreamReader inputStreamReader = null;
-	private static OutputStreamWriter outputStreamWriter = null;
-	private static BufferedReader bufferedReader = null;
-	private static BufferedWriter bufferedWriter = null;
-	
 	private static String msgToSend = "";
 	
-	private static int commandNum = 0;
+	private static int totalRequestsSent = 0;
+	private static Date timeSent = null;
+	private static Date timeCompleted = null;
+	private static 
 	
+	
+	
+	public client(String msgToSend){
+		this.msgToSend = msgToSend;
+	}
 	
 	public static void main(String args[]){
 		
 		//declare variables variables
 		Scanner scnr = new Scanner(System.in);
 		
-		
-		
-		
-		int portNum;
 		int requestNum;
 		
-		String ip;
-		
-		//initializing socket server
-		try {
-			socket = new Socket("139.62.210.154", 1234);
+		while(true) {
+				
+			System.out.println("Enter the number for which command you would like to run");
 			
-			inputStreamReader = new InputStreamReader(socket.getInputStream());
-			outputStreamWriter = new OutputStreamWriter(socket.getOutputStream());
+			System.out.println("1: Date and Time\n"
+					+ "2: Uptime\n"
+					+ "3: Memory Use\n"
+					+ "4: Netstat\n"
+					+ "5: Current Users\n"
+					+ "6: Running Processes\n"
+					+ "0: Exit");
 			
-			bufferedReader = new BufferedReader(inputStreamReader);
-			bufferedWriter = new BufferedWriter(outputStreamWriter);
+			String userIn = scnr.nextLine();
 			
-			while(true) {
+			System.out.println("How many requests would you like to send? 1, 5, 10, or 25");
+			
+			requestNum = scnr.nextInt();
+			scnr.nextLine();			
+			List<Thread> threads = new ArrayList<>();
+			
+			for(int i = 0; i < requestNum; i++) {
+				//start threads
+				client thread = new client(userIn);
+				thread.start();
+				threads.add(thread);
+			}
+			
+			for(Thread thread : threads) {
+			    try {
+			        thread.join();
+			    } catch (InterruptedException e) {
+			        e.printStackTrace();
+			    }
+			}
 				
-				System.out.println("Enter the number for which command you would like to run");
-				
-				System.out.println("1: Date and Time\n"
-						+ "2: Uptime\n"
-						+ "3: Memory Use\n"
-						+ "4: Netstat\n"
-						+ "5: Current Users\n"
-						+ "6: Running Processes\n"
-						+ "0: Exit");
-				
-				msgToSend = scnr.nextLine();
-				
-				System.out.println("How many requests would you like to send? 1, 5, 10, or 25");
-				
-				requestNum = scnr.nextInt();
-				
-
-				for(int i = 0; i < requestNum; i++) {
-					//start threads
-					client thread = new client();
-					thread.start();
-					try {
-						thread.join();
-					} catch (InterruptedException e) {
-						// TODO Auto-generated catch block
-						e.printStackTrace();
-					}
-				}
-				
-				
-				//edited response from null to done, change after testing
-				//end while for response reading
-				//System.out.println("Im done printing.");
 				
 			}//end while
+			
+		
+		
+	}//end main
+	
+	public static void DisplayTotalResults(List<Thread> threads) {
+		
+	}
+	
+	public static void DisplayRequestResults() {
+		
+	}
+	
+	
+	
+	@Override
+	public void run() {
+		
+		thread_handler();
+	}
+	
+	public static void thread_handler() {
+		try {
+			Socket socket = new Socket("139.62.210.154", 1234);
+			InputStreamReader inputStreamReader = new InputStreamReader(socket.getInputStream());
+			OutputStreamWriter outputStreamWriter = new OutputStreamWriter(socket.getOutputStream());
+			
+			BufferedReader bufferedReader = new BufferedReader(inputStreamReader);
+			BufferedWriter bufferedWriter = new BufferedWriter(outputStreamWriter);
+			
+			
+			bufferedWriter.write(msgToSend);
+			
+			bufferedWriter.newLine();
+			bufferedWriter.flush();
+			
+			String response = bufferedReader.readLine();
+
+			System.out.println(response);
+			
+			bufferedReader.close();
+			bufferedWriter.close();
+			
+			inputStreamReader.close();
+			outputStreamWriter.close();
+			
+			socket.close();
+			
+			
+			
 			
 		} catch (UnknownHostException e) {
 			// TODO Auto-generated catch block
@@ -100,41 +138,7 @@ public class client extends Thread {
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
-		}//end try-catch
-		try {
-			socket.close();
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
 		}
-	}//end main
-	
-	
-	
-	@Override
-	public void run() {
 		
-		//send data through stream
-		try {
-			System.out.println("Thread opened");
-			String response = "";
-			bufferedWriter.write(msgToSend);
-			bufferedWriter.newLine();
-			bufferedWriter.flush();
-			
-			
-			response = bufferedReader.readLine();
-
-			System.out.println(response);
-			
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-		//get data through stream
-		//output data
-		
-		
-		
-	}//end run
+	}
 }//end public class client
